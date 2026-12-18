@@ -2,7 +2,7 @@
 
 Wtyczka panelu XFCE do odczytu i sterowania kanałami wentylatorów udostępnionymi przez Linux `hwmon`.
 
-**Uwaga:** kontrola wentylatorów zależy od sterownika i sprzętu. PWM jest surowym sygnałem i nie gwarantuje określonej prędkości RPM. AMDGPU jest tylko do odczytu.
+**Uwaga:** kontrola wentylatorów zależy od sterownika i sprzętu. PWM jest surowym sygnałem i nie gwarantuje określonej prędkości RPM.
 
 ## Funkcje
 
@@ -12,7 +12,6 @@ Wtyczka panelu XFCE do odczytu i sterowania kanałami wentylatorów udostępnion
 - Bieżący odczyt PWM i RPM, jeśli sterownik udostępnia `fanN_input`.
 - Zapamiętywanie trybu, profilu, odwrócenia oraz ręcznych nastaw.
 - Ograniczony pomocnik Polkit dla kanałów PWM, gdy zapis wymaga uprawnień administratora.
-- AMDGPU: odczyt PWM/RPM bez prób zapisu.
 
 ## Wymagania
 
