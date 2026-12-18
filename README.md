@@ -44,7 +44,7 @@ Numer kanału PWM nie musi odpowiadać numerowi fizycznego wentylatora. RPM jest
 ## Bezpieczeństwo i ograniczenia
 
 - Wtyczka nie działa jako root i nie zmienia uprawnień sysfs.
-- Pomocnik Polkit akceptuje tylko atrybuty `pwmN` i `pwmN_enable` wewnątrz `hwmon`, sprawdza zakres PWM i odmawia zapisu do AMDGPU.
+- Pomocnik Polkit akceptuje tylko atrybuty `pwmN` i `pwmN_enable` wewnątrz `hwmon` oraz sprawdza zakres PWM.
 - Zmiana PWM może zatrzymać lub spowolnić wentylator. Podczas konfiguracji sprawdzaj temperatury urządzeń.
 - Nie wszystkie laptopy i wentylatory udostępniają sterowanie przez standardowy interfejs `hwmon`.
 - Profile korzystają z najwyższego odczytanego czujnika temperatury jako wspólnego sygnału, dlatego należy sprawdzić je na docelowym komputerze.
