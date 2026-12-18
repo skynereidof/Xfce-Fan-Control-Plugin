@@ -19,7 +19,7 @@ static int read_value(const char *path, int *out) {
   buf[strcspn(buf, "\r\n")] = '\0'; return parse_int(buf, out);
 }
 
-static int is_amdgpu_control(const char *resolved) {
+static int is_excluded_control(const char *resolved) {
   const char *slash = strrchr(resolved, '/'); if (!slash) return -1;
   char parent[PATH_MAX]; size_t len = (size_t)(slash - resolved);
   if (len >= sizeof parent) return -1;
@@ -61,10 +61,10 @@ static int write_value(const char *path, int value) {
   if (!safe_pwm_path(path, resolved, sizeof resolved, &enable, &index)) {
     fprintf(stderr, "Rejected non-hwmon PWM path.\n"); return 2;
   }
-  int amd_control = is_amdgpu_control(resolved);
-  if (amd_control != 0) {
-    fprintf(stderr, amd_control > 0
-        ? "AMDGPU fan control is disabled; this channel is read-only.\n"
+  int excluded = is_excluded_control(resolved);
+  if (excluded != 0) {
+    fprintf(stderr, excluded > 0
+        ? "This hwmon channel is excluded from manual control.\n"
         : "Cannot verify hwmon device name; refusing PWM write.\n");
     return 2;
   }
