@@ -2,7 +2,7 @@
 
 An XFCE Panel plugin for reading and controlling fan PWM channels exposed by Linux `hwmon`.
 
-**Note:** fan control depends on the hardware and kernel driver. PWM is a raw control signal and does not guarantee a particular RPM. AMDGPU is read-only.
+**Note:** fan control depends on the hardware and kernel driver.
 
 ## Features
 
@@ -12,8 +12,7 @@ An XFCE Panel plugin for reading and controlling fan PWM channels exposed by Lin
 - Live PWM and RPM readouts when the driver exposes `fanN_input`.
 - Persistent mode, profile, inversion, and manual values.
 - A restricted Polkit helper for writes that require administrator authorization.
-- Read-only PWM/RPM monitoring for AMDGPU.
-
+- 
 ## Requirements
 
 - Linux with `hwmon` and a driver exposing `pwmN` and `pwmN_enable`.
