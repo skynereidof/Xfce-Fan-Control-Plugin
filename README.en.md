@@ -2,7 +2,7 @@
 
 An XFCE Panel plugin for reading and controlling fan PWM channels exposed by Linux `hwmon`.
 
-**Note:** fan control depends on the hardware and kernel driver.
+**Note:** fan control depends on the hardware and kernel driver. PWM is a raw control signal and does not guarantee a particular RPM.
 
 ## Features
 
@@ -12,7 +12,7 @@ An XFCE Panel plugin for reading and controlling fan PWM channels exposed by Lin
 - Live PWM and RPM readouts when the driver exposes `fanN_input`.
 - Persistent mode, profile, inversion, and manual values.
 - A restricted Polkit helper for writes that require administrator authorization.
-- 
+
 ## Requirements
 
 - Linux with `hwmon` and a driver exposing `pwmN` and `pwmN_enable`.
@@ -44,7 +44,7 @@ PWM channel numbers do not necessarily map one-to-one to physical fans. RPM is s
 ## Security and limitations
 
 - The plugin does not run as root or change sysfs permissions.
-- The Polkit helper accepts only `pwmN` and `pwmN_enable` attributes under `hwmon`, validates PWM ranges, and refuses writes to AMDGPU.
+- The Polkit helper accepts only `pwmN` and `pwmN_enable` attributes under `hwmon` and validates PWM ranges.
 - PWM changes can slow or stop a fan. Monitor hardware temperatures while tuning.
 - Some laptops and fans do not expose controls through the standard `hwmon` interface.
 - Profiles use the highest available temperature as a shared input and should be checked on the target machine.
