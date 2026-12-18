@@ -1,0 +1,8 @@
+[Xfce Panel]
+Type=X-XFCE-PanelPlugin
+Encoding=UTF-8
+Name=Fan Control
+Comment=Sterowanie kanałami PWM przez interfejs hwmon
+Icon=utilities-system-monitor
+X-XFCE-Module=xfce4-fan-control
+X-XFCE-API=2.0
