@@ -143,8 +143,7 @@ static GPtrArray *scan_channels(FanPlugin *self) {
     char *base = g_build_filename(HWMON_DIR, entry->d_name, NULL);
     char *namepath = g_build_filename(base, "name", NULL);
     char *chip = read_text(namepath); g_free(namepath);
-    /* amdgpu is deliberately read-only: some GPU firmware/driver combinations
-       expose pwm1 but reject manual writes with EINVAL. */
+    /* Skip channels whose driver is excluded from manual control. */
     if (g_strcmp0(chip, "amdgpu") == 0) { g_free(chip); g_free(base); continue; }
     for (int i = 1; i <= 32; i++) {
       char *pwmfile = g_strdup_printf("pwm%d", i);
@@ -196,48 +195,6 @@ static void show_error(GtkWindow *parent, const char *message) {
   GtkWidget *m = gtk_message_dialog_new(parent, GTK_DIALOG_MODAL,
       GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, "%s", message);
   gtk_dialog_run(GTK_DIALOG(m)); gtk_widget_destroy(m);
-}
-
-static void add_amdgpu_status(GtkWidget *box) {
-  DIR *d = opendir(HWMON_DIR); if (!d) return;
-  struct dirent *entry;
-  while ((entry = readdir(d))) {
-    if (strncmp(entry->d_name, "hwmon", 5) != 0) continue;
-    char *base = g_build_filename(HWMON_DIR, entry->d_name, NULL);
-    char *namepath = g_build_filename(base, "name", NULL);
-    char *chip = read_text(namepath); g_free(namepath);
-    if (g_strcmp0(chip, "amdgpu") == 0) {
-      for (int i = 1; i <= 32; i++) {
-        char *pwmfile = g_strdup_printf("pwm%d", i);
-        char *fanfile = g_strdup_printf("fan%d_input", i);
-        char *pwm_path = g_build_filename(base, pwmfile, NULL);
-        char *fan_path = g_build_filename(base, fanfile, NULL);
-        int pwm, rpm, maximum = 255;
-        if (read_int(pwm_path, &pwm)) {
-          char *maxfile = g_strdup_printf("pwm%d_max", i);
-          char *maxpath = g_build_filename(base, maxfile, NULL);
-          read_int(maxpath, &maximum); g_free(maxpath); g_free(maxfile);
-          if (maximum < 1) maximum = 255;
-          if (read_int(fan_path, &rpm)) {
-            char *text = g_strdup_printf("AMD GPU — PWM %d%% · %d obr./min · tylko odczyt",
-                CLAMP(pwm * 100 / maximum, 0, 100), rpm);
-            GtkWidget *label = gtk_label_new(text); g_free(text);
-            gtk_widget_set_halign(label, GTK_ALIGN_START);
-            gtk_box_pack_start(GTK_BOX(box), label, FALSE, FALSE, 0);
-          } else {
-            char *text = g_strdup_printf("AMD GPU — PWM %d%% · tylko odczyt",
-                CLAMP(pwm * 100 / maximum, 0, 100));
-            GtkWidget *label = gtk_label_new(text); g_free(text);
-            gtk_widget_set_halign(label, GTK_ALIGN_START);
-            gtk_box_pack_start(GTK_BOX(box), label, FALSE, FALSE, 0);
-          }
-        }
-        g_free(pwmfile); g_free(fanfile); g_free(pwm_path); g_free(fan_path);
-      }
-    }
-    g_free(chip); g_free(base);
-  }
-  closedir(d);
 }
 
 static void update_channel_readout(FanChannel *c) {
@@ -529,7 +486,6 @@ static void rebuild_dialog(FanPlugin *self) {
   GtkWidget *profile_note = gtk_label_new("Profil programowy reaguje na najwyższą temperaturę wykrytą w systemie.");
   gtk_label_set_line_wrap(GTK_LABEL(profile_note), TRUE); gtk_widget_set_halign(profile_note, GTK_ALIGN_START);
   gtk_box_pack_start(GTK_BOX(box), profile_note, FALSE, FALSE, 0);
-  add_amdgpu_status(box);
   if (channels->len == 0) {
     GtkWidget *label = gtk_label_new("Nie znaleziono kanałów PWM obsługiwanych przez hwmon.");
     gtk_label_set_line_wrap(GTK_LABEL(label), TRUE); gtk_box_pack_start(GTK_BOX(box), label, FALSE, FALSE, 0);
