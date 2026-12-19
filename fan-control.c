@@ -109,7 +109,7 @@ static void load_settings(FanPlugin *self) {
     self->manual_mode = g_strcmp0(mode, "manual") == 0;
     if (g_strcmp0(mode, "profile") == 0) {
       int profile = g_key_file_get_integer(kf, "Settings", "profile", NULL);
-      self->active_profile = CLAMP(profile, 0, 4);
+      self->active_profile = CLAMP(profile, 0, 5);
     }
     g_free(mode);
     gsize count = 0; char **keys = g_key_file_get_keys(kf, "Manual", &count, NULL);
@@ -285,15 +285,16 @@ static gboolean peak_temperature(int *temperature) {
 
 static int profile_percent(int profile, int temp_mc) {
   typedef struct { int temperature; int percent; } CurvePoint;
-  static const CurvePoint curves[5][5] = {
+  static const CurvePoint curves[6][5] = {
     {{35, 25}, {80, 100}}, /* cichy */
     {{32, 30}, {70, 100}}, /* normalny */
     {{28, 40}, {60, 100}}, /* wydajne chłodzenie */
     {{30, 20}, {50, 25}, {70, 35}, {85, 60}, {95, 100}}, /* ultra cichy */
-    {{29, 33}, {54, 41}, {78, 51}, {91, 68}, {99, 100}} /* krzywa z wykresu */
+    {{29, 33}, {54, 41}, {78, 51}, {91, 68}, {99, 100}}, /* średni */
+    {{25, 40}, {35, 60}, {45, 80}, {55, 100}} /* super wydajność */
   };
-  static const int point_counts[5] = {2, 2, 2, 5, 5};
-  profile = CLAMP(profile, 0, 4);
+  static const int point_counts[6] = {2, 2, 2, 5, 5, 4};
+  profile = CLAMP(profile, 0, 5);
   const CurvePoint *curve = curves[profile];
   int count = point_counts[profile];
   int temperature = temp_mc / 1000;
@@ -486,7 +487,8 @@ static void rebuild_dialog(FanPlugin *self) {
   gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Normalny");
   gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Wydajne chłodzenie");
   gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Ultra cichy");
-  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Krzywa z wykresu");
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Średni");
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Super wydajność");
   gtk_combo_box_set_active(GTK_COMBO_BOX(profile_combo), self->active_profile >= 0 ? self->active_profile : 1);
   GtkWidget *profile_button = gtk_button_new_with_label("Uruchom automat");
   g_object_set_data(G_OBJECT(profile_button), "profile-combo", profile_combo);
@@ -515,8 +517,9 @@ static void rebuild_dialog(FanPlugin *self) {
     gtk_widget_set_halign(label, GTK_ALIGN_START); update_channel_readout(c);
     gtk_box_pack_start(GTK_BOX(row), label, FALSE, FALSE, 0);
     GtkWidget *scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 100, 1);
-    double current_percent = (raw - c->minimum) * 100.0 / (c->maximum - c->minimum);
-    gtk_range_set_value(GTK_RANGE(scale), self->invert_pwm ? 100.0 - current_percent : current_percent);
+    gpointer saved_percent = g_hash_table_lookup(self->manual_values, c->id);
+    double slider_percent = saved_percent ? GPOINTER_TO_INT(saved_percent) - 1 : 30.0;
+    gtk_range_set_value(GTK_RANGE(scale), slider_percent);
     c->scale = scale; g_object_set_data(G_OBJECT(scale), "channel", c);
     g_signal_connect(scale, "value-changed", G_CALLBACK(on_manual_scale_changed), self);
     gtk_scale_set_digits(GTK_SCALE(scale), 0); gtk_scale_set_draw_value(GTK_SCALE(scale), TRUE);
