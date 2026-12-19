@@ -109,7 +109,7 @@ static void load_settings(FanPlugin *self) {
     self->manual_mode = g_strcmp0(mode, "manual") == 0;
     if (g_strcmp0(mode, "profile") == 0) {
       int profile = g_key_file_get_integer(kf, "Settings", "profile", NULL);
-      self->active_profile = CLAMP(profile, 0, 2);
+      self->active_profile = CLAMP(profile, 0, 4);
     }
     g_free(mode);
     gsize count = 0; char **keys = g_key_file_get_keys(kf, "Manual", &count, NULL);
@@ -284,15 +284,28 @@ static gboolean peak_temperature(int *temperature) {
 }
 
 static int profile_percent(int profile, int temp_mc) {
-  static const int curves[3][4] = {
-    {35, 25, 80, 100}, /* cichy */
-    {32, 30, 70, 100}, /* normalny */
-    {28, 40, 60, 100}  /* wydajne chłodzenie */
+  typedef struct { int temperature; int percent; } CurvePoint;
+  static const CurvePoint curves[5][5] = {
+    {{35, 25}, {80, 100}}, /* cichy */
+    {{32, 30}, {70, 100}}, /* normalny */
+    {{28, 40}, {60, 100}}, /* wydajne chłodzenie */
+    {{30, 20}, {50, 25}, {70, 35}, {85, 60}, {95, 100}}, /* ultra cichy */
+    {{29, 33}, {54, 41}, {78, 51}, {91, 68}, {99, 100}} /* krzywa z wykresu */
   };
-  const int *c = curves[profile]; int t = temp_mc / 1000;
-  if (t <= c[0]) return c[1];
-  if (t >= c[2]) return c[3];
-  return c[1] + (c[3] - c[1]) * (t - c[0]) / (c[2] - c[0]);
+  static const int point_counts[5] = {2, 2, 2, 5, 5};
+  profile = CLAMP(profile, 0, 4);
+  const CurvePoint *curve = curves[profile];
+  int count = point_counts[profile];
+  int temperature = temp_mc / 1000;
+  if (temperature <= curve[0].temperature) return curve[0].percent;
+  for (int i = 1; i < count; i++) {
+    if (temperature <= curve[i].temperature) {
+      const CurvePoint *left = &curve[i - 1], *right = &curve[i];
+      return left->percent + (right->percent - left->percent) *
+          (temperature - left->temperature) / (right->temperature - left->temperature);
+    }
+  }
+  return curve[count - 1].percent;
 }
 
 static gboolean apply_profile(FanPlugin *self, gboolean report_error, GtkWindow *parent) {
@@ -472,6 +485,8 @@ static void rebuild_dialog(FanPlugin *self) {
   gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Cichy");
   gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Normalny");
   gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Wydajne chłodzenie");
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Ultra cichy");
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Krzywa z wykresu");
   gtk_combo_box_set_active(GTK_COMBO_BOX(profile_combo), self->active_profile >= 0 ? self->active_profile : 1);
   GtkWidget *profile_button = gtk_button_new_with_label("Uruchom automat");
   g_object_set_data(G_OBJECT(profile_button), "profile-combo", profile_combo);
