@@ -7,7 +7,7 @@ Wtyczka panelu XFCE do odczytu i sterowania kanałami wentylatorów udostępnion
 ## Funkcje
 
 - Ręczne sterowanie kanałami PWM z suwakiem aktualizowanym na bieżąco.
-- Pięć programowych profili: cichy, normalny, wydajne chłodzenie, ultra cichy i krzywa z wykresu.
+- Sześć programowych profili: cichy, normalny, wydajne chłodzenie, ultra cichy, średni i super wydajność.
 - Odwrócenie skali PWM.
 - Bieżący odczyt PWM i RPM, jeśli sterownik udostępnia `fanN_input`.
 - Zapamiętywanie trybu, profilu, odwrócenia oraz ręcznych nastaw.
@@ -39,7 +39,7 @@ Do samej kompilacji, bez instalowania, uruchom tylko dwa pierwsze polecenia. Kom
 
 Profile działają w przestrzeni użytkownika. Co 3 sekundy wtyczka odczytuje najwyższą dostępną temperaturę i wylicza wspólną wartość PWM dla sterowalnych kanałów. Profil działa, dopóki uruchomiona jest wtyczka; nie programuje krzywej sprzętowej BIOS/UEFI.
 
-Profil **Ultra cichy** używa 20% przy 30°C, 25% przy 50°C, 35% przy 70°C, 60% przy 85°C i 100% przy 95°C. Profil **Krzywa z wykresu** odwzorowuje punkty 33% przy 29°C, 41% przy 54°C, 51% przy 78°C, 68% przy 91°C oraz 100% przy 99°C. Pomiędzy punktami wartość jest interpolowana liniowo; poza zakresem pozostaje wartość z najbliższego końcowego punktu. Sprawdź temperatury pod obciążeniem, szczególnie przy profilu Ultra cichym.
+Profil **Ultra cichy** używa 20% przy 30°C, 25% przy 50°C, 35% przy 70°C, 60% przy 85°C i 100% przy 95°C. Profil **Średni** odwzorowuje punkty z wykresu: 33% przy 29°C, 41% przy 54°C, 51% przy 78°C, 68% przy 91°C oraz 100% przy 99°C. Profil **Super wydajność** używa 40% przy 25°C, 60% przy 35°C, 80% przy 45°C i 100% przy 55°C. Pomiędzy punktami wartość jest interpolowana liniowo; poza zakresem pozostaje wartość z najbliższego końcowego punktu. Nowe, niezapisane suwaki ręczne zaczynają na 30%; zapamiętane nastawy pozostają zachowane. Sprawdź temperatury pod obciążeniem, szczególnie przy profilach Ultra cichy i Super wydajność.
 
 Numer kanału PWM nie musi odpowiadać numerowi fizycznego wentylatora. RPM jest wyświetlane tylko wtedy, gdy sterownik udostępnia atrybut `fanN_input`.
 
