@@ -22,6 +22,9 @@ executable('xfce-fan-control-helper', 'fan-control-helper.c',
 install_data('xfce4-fan-control.desktop',
   install_dir: join_paths(get_option('datadir'), 'xfce4', 'panel', 'plugins'))
 
+install_data('icons/xfce4-fan-control.svg',
+  install_dir: join_paths(get_option('datadir'), 'icons', 'hicolor', 'scalable', 'apps'))
+
 configure_file(input: 'org.xfce.fan-control.policy.in',
   output: 'org.xfce.fan-control.policy', configuration: config,
   install_dir: join_paths(get_option('datadir'), 'polkit-1', 'actions'))
