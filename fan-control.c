@@ -8,6 +8,9 @@
 #include <unistd.h>
 #include <limits.h>
 #include "config.h"
+#include <glib/gi18n.h>
+#include <libintl.h>
+#include <locale.h>
 
 #define HWMON_DIR "/sys/class/hwmon"
 
@@ -41,6 +44,15 @@ typedef struct {
   GtkWidget *status_label;
   GtkWidget *scale;
 } FanChannel;
+
+static void initialize_i18n(void) {
+  static gboolean initialized = FALSE;
+  if (initialized) return;
+  setlocale(LC_MESSAGES, "");
+  bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
+  bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
+  initialized = TRUE;
+}
 
 static gboolean read_int(const char *path, int *value) {
   char buf[64]; FILE *f = fopen(path, "r");
@@ -97,17 +109,17 @@ static gboolean write_int(const char *path, int value, GError **error) {
         g_free(stderr_text); return TRUE;
       }
       const char *reason = spawn_error ? spawn_error->message :
-          (stderr_text && *stderr_text ? stderr_text : "Autoryzacja anulowana lub zapis odrzucony.");
+          (stderr_text && *stderr_text ? stderr_text : _("Autoryzacja anulowana lub zapis odrzucony."));
       g_set_error(error, G_FILE_ERROR, G_FILE_ERROR_ACCES,
-          "Brak uprawnień do %s. %s", path, reason);
+          _("Brak uprawnień do %s. %s"), path, reason);
       g_clear_error(&spawn_error); g_free(stderr_text); return FALSE;
     }
     g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(saved_errno),
-                "Nie można zapisać %s: %s", path, g_strerror(saved_errno)); return FALSE;
+                _("Nie można zapisać %s: %s"), path, g_strerror(saved_errno)); return FALSE;
   }
   gboolean ok = fputs(buf, f) >= 0 && fflush(f) == 0;
   if (!ok) g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno),
-                       "Błąd zapisu %s: %s", path, g_strerror(errno));
+                       _("Błąd zapisu %s: %s"), path, g_strerror(errno));
   fclose(f); return ok;
 }
 
@@ -124,7 +136,7 @@ static void save_settings(FanPlugin *self) {
   gsize length = 0; char *data = g_key_file_to_data(kf, &length, NULL);
   GError *error = NULL;
   if (!g_file_set_contents(self->config_path, data, length, &error)) {
-    g_warning("Nie można zapisać ustawień wentylatorów: %s", error->message);
+    g_warning(_("Nie można zapisać ustawień wentylatorów: %s"), error->message);
     g_clear_error(&error);
   }
   g_free(data); g_key_file_unref(kf);
@@ -236,13 +248,13 @@ static void update_channel_readout(FanChannel *c) {
   int percent = have_pwm ? CLAMP((pwm - c->minimum) * 100 / (c->maximum - c->minimum), 0, 100) : 0;
   char *text;
   if (have_pwm && have_rpm)
-    text = g_strdup_printf("PWM: %d/%d (%d%%) · RPM (fan%d_input): %d · %s",
-        pwm, c->maximum, percent, c->pwm_index, rpm, mode == 1 ? "ręczny" : "sterownik automatyczny");
+    text = g_strdup_printf(_("PWM: %d/%d (%d%%) · RPM (fan%d_input): %d · %s"),
+        pwm, c->maximum, percent, c->pwm_index, rpm, mode == 1 ? _("ręczny") : _("sterownik automatyczny"));
   else if (have_pwm)
-    text = g_strdup_printf("PWM: %d/%d (%d%%) · RPM: brak odczytu · %s",
-        pwm, c->maximum, percent, mode == 1 ? "ręczny" : "sterownik automatyczny");
+    text = g_strdup_printf(_("PWM: %d/%d (%d%%) · RPM: brak odczytu · %s"),
+        pwm, c->maximum, percent, mode == 1 ? _("ręczny") : _("sterownik automatyczny"));
   else
-    text = g_strdup("PWM: brak odczytu");
+    text = g_strdup(_("PWM: brak odczytu"));
   gtk_label_set_text(GTK_LABEL(c->status_label), text); g_free(text);
 }
 
@@ -342,7 +354,7 @@ static int profile_percent(int profile, int temp_mc) {
 static gboolean apply_profile(FanPlugin *self, gboolean report_error, GtkWindow *parent) {
   int temp;
   if (!peak_temperature(&temp)) {
-    if (report_error) show_error(parent, "Nie znaleziono dostępnego czujnika temperatury; profil automatyczny nie został uruchomiony.");
+    if (report_error) show_error(parent, _("Nie znaleziono dostępnego czujnika temperatury; profil automatyczny nie został uruchomiony."));
     return FALSE;
   }
   GPtrArray *channels = scan_channels(self); GError *error = NULL;
@@ -395,7 +407,7 @@ static void restore_persisted_settings(FanPlugin *self) {
     if (!write_int(c->enable_path, 1, &error) || !write_int(c->pwm_path, raw, &error)) break;
   }
   if (error) {
-    g_warning("Nie udało się odtworzyć ręcznych ustawień wentylatorów: %s", error->message);
+    g_warning(_("Nie udało się odtworzyć ręcznych ustawień wentylatorów: %s"), error->message);
     restore_initial_modes(self);
     self->manual_mode = FALSE;
     g_clear_error(&error);
@@ -505,36 +517,36 @@ static void rebuild_dialog(FanPlugin *self) {
   if (self->dialog) { gtk_widget_destroy(self->dialog); self->dialog = NULL; }
   if (self->dialog_channels) { g_ptr_array_free(self->dialog_channels, TRUE); self->dialog_channels = NULL; }
   GPtrArray *channels = scan_channels(self); self->dialog_channels = channels;
-  self->dialog = gtk_dialog_new_with_buttons("Sterowanie wentylatorami", NULL,
-      GTK_DIALOG_DESTROY_WITH_PARENT, "Zamknij", GTK_RESPONSE_CLOSE, NULL);
+  self->dialog = gtk_dialog_new_with_buttons(_("Sterowanie wentylatorami"), NULL,
+      GTK_DIALOG_DESTROY_WITH_PARENT, _("Zamknij"), GTK_RESPONSE_CLOSE, NULL);
   gtk_window_set_default_size(GTK_WINDOW(self->dialog), 440, -1);
   GtkWidget *area = gtk_dialog_get_content_area(GTK_DIALOG(self->dialog));
   GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
   gtk_container_set_border_width(GTK_CONTAINER(box), 14); gtk_container_add(GTK_CONTAINER(area), box);
   GtkWidget *profile_row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
   GtkWidget *profile_combo = gtk_combo_box_text_new();
-  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Cichy");
-  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Normalny");
-  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Wydajne chłodzenie");
-  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Ultra cichy");
-  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Średni");
-  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), "Super wydajność");
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), _("Cichy"));
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), _("Normalny"));
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), _("Wydajne chłodzenie"));
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), _("Ultra cichy"));
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), _("Średni"));
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(profile_combo), _("Super wydajność"));
   gtk_combo_box_set_active(GTK_COMBO_BOX(profile_combo), self->active_profile >= 0 ? self->active_profile : 1);
-  GtkWidget *profile_button = gtk_button_new_with_label("Uruchom automat");
+  GtkWidget *profile_button = gtk_button_new_with_label(_("Uruchom automat"));
   g_object_set_data(G_OBJECT(profile_button), "profile-combo", profile_combo);
   g_signal_connect(profile_button, "clicked", G_CALLBACK(on_profile_clicked), self);
   gtk_box_pack_start(GTK_BOX(profile_row), profile_combo, TRUE, TRUE, 0);
   gtk_box_pack_start(GTK_BOX(profile_row), profile_button, FALSE, FALSE, 0);
   gtk_box_pack_start(GTK_BOX(box), profile_row, FALSE, FALSE, 0);
-  GtkWidget *invert = gtk_check_button_new_with_label("Odwróć sterowanie PWM (100% → 0, 0 → 100%)");
+  GtkWidget *invert = gtk_check_button_new_with_label(_("Odwróć sterowanie PWM (100% → 0, 0 → 100%)"));
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(invert), self->invert_pwm);
   g_signal_connect(invert, "toggled", G_CALLBACK(on_invert_toggled), self);
   gtk_box_pack_start(GTK_BOX(box), invert, FALSE, FALSE, 0);
-  GtkWidget *profile_note = gtk_label_new("Profil programowy reaguje na najwyższą temperaturę wykrytą w systemie.");
+  GtkWidget *profile_note = gtk_label_new(_("Profil programowy reaguje na najwyższą temperaturę wykrytą w systemie."));
   gtk_label_set_line_wrap(GTK_LABEL(profile_note), TRUE); gtk_widget_set_halign(profile_note, GTK_ALIGN_START);
   gtk_box_pack_start(GTK_BOX(box), profile_note, FALSE, FALSE, 0);
   if (channels->len == 0) {
-    GtkWidget *label = gtk_label_new("Nie znaleziono kanałów PWM obsługiwanych przez hwmon.");
+    GtkWidget *label = gtk_label_new(_("Nie znaleziono kanałów PWM obsługiwanych przez hwmon."));
     gtk_label_set_line_wrap(GTK_LABEL(label), TRUE); gtk_box_pack_start(GTK_BOX(box), label, FALSE, FALSE, 0);
   }
   for (guint i = 0; i < channels->len; i++) {
@@ -556,8 +568,8 @@ static void rebuild_dialog(FanPlugin *self) {
     gtk_box_pack_start(GTK_BOX(row), scale, FALSE, FALSE, 0);
     GtkWidget *actions = gtk_button_box_new(GTK_ORIENTATION_HORIZONTAL);
     gtk_button_box_set_layout(GTK_BUTTON_BOX(actions), GTK_BUTTONBOX_END);
-    GtkWidget *auto_button = gtk_button_new_with_label("Przywróć tryb początkowy");
-    GtkWidget *apply = gtk_button_new_with_label("Włącz tryb ręczny");
+    GtkWidget *auto_button = gtk_button_new_with_label(_("Przywróć tryb początkowy"));
+    GtkWidget *apply = gtk_button_new_with_label(_("Włącz tryb ręczny"));
     g_object_set_data(G_OBJECT(auto_button), "channel", c); g_object_set_data(G_OBJECT(auto_button), "plugin", self);
     g_object_set_data(G_OBJECT(apply), "channel", c); g_object_set_data(G_OBJECT(apply), "plugin", self);
     g_object_set_data(G_OBJECT(apply), "scale", scale);
@@ -613,6 +625,7 @@ static void on_plugin_free(gpointer data) {
 }
 
 static void fan_construct(XfcePanelPlugin *plugin) {
+  initialize_i18n();
   FanPlugin *self = g_new0(FanPlugin, 1); self->plugin = plugin;
   self->active_profile = -1;
   self->initial_modes = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
@@ -623,7 +636,7 @@ static void fan_construct(XfcePanelPlugin *plugin) {
   GtkWidget *button_icon = gtk_image_new_from_icon_name("xfce4-fan-control", GTK_ICON_SIZE_BUTTON);
   gtk_button_set_image(GTK_BUTTON(button), button_icon);
   gtk_button_set_always_show_image(GTK_BUTTON(button), TRUE);
-  gtk_widget_set_tooltip_text(button, "Sterowanie wentylatorami");
+  gtk_widget_set_tooltip_text(button, _("Sterowanie wentylatorami"));
   ensure_control_border_style();
   style_control_tree(button);
   gtk_button_set_relief(GTK_BUTTON(button), GTK_RELIEF_NONE);

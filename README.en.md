@@ -19,7 +19,7 @@ An XFCE Panel plugin for reading and controlling fan PWM channels exposed by Lin
 
 - Linux with `hwmon` and a driver exposing `pwmN` and `pwmN_enable`.
 - XFCE Panel 4.16 or later.
-- GTK 3, Meson, Ninja, a C compiler, and `libxfce4panel-2.0` development files.
+- GTK 3, Meson, Ninja, gettext, a C compiler, and `libxfce4panel-2.0` development files.
 - Polkit and `pkexec` for writes requiring administrator authorization.
 
 ## Build and install
@@ -53,6 +53,10 @@ PWM channel numbers do not necessarily map one-to-one to physical fans. RPM is s
 - Some laptops and fans do not expose controls through the standard `hwmon` interface.
 - Profiles use the highest available temperature as a shared input and should be checked on the target machine.
 - See [SECURITY.md](SECURITY.md) for reporting security issues.
+
+## Language
+
+The plugin follows the system message locale (`LC_MESSAGES`). Polish and English translations are included; English is selected automatically when the system locale is English. Building requires gettext tools, including `msgfmt`.
 
 ## License
 

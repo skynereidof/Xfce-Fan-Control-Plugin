@@ -1,0 +1,91 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: xfce-fan-control 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/skynereidof/Xfce-Fan-Control-Plugin/issues\n"
+"POT-Creation-Date: 2026-12-21 00:00+0000\n"
+"PO-Revision-Date: 2026-12-21 00:00+0000\n"
+"Last-Translator: Project contributors\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Autoryzacja anulowana lub zapis odrzucony."
+msgstr "Authorization was cancelled or the write was rejected."
+
+msgid "Brak uprawnień do %s. %s"
+msgstr "No permission to write %s. %s"
+
+msgid "Nie można zapisać %s: %s"
+msgstr "Cannot write %s: %s"
+
+msgid "Błąd zapisu %s: %s"
+msgstr "Error writing %s: %s"
+
+msgid "Nie można zapisać ustawień wentylatorów: %s"
+msgstr "Could not save fan settings: %s"
+
+msgid "PWM: %d/%d (%d%%) · RPM (fan%d_input): %d · %s"
+msgstr "PWM: %d/%d (%d%%) · RPM (fan%d_input): %d · %s"
+
+msgid "ręczny"
+msgstr "manual"
+
+msgid "sterownik automatyczny"
+msgstr "automatic"
+
+msgid "PWM: %d/%d (%d%%) · RPM: brak odczytu · %s"
+msgstr "PWM: %d/%d (%d%%) · RPM: no reading · %s"
+
+msgid "PWM: brak odczytu"
+msgstr "PWM: no reading"
+
+msgid "Nie znaleziono dostępnego czujnika temperatury; profil automatyczny nie został uruchomiony."
+msgstr "No temperature sensor was found; the automatic profile was not started."
+
+msgid "Nie udało się odtworzyć ręcznych ustawień wentylatorów: %s"
+msgstr "Could not restore manual fan settings: %s"
+
+msgid "Sterowanie wentylatorami"
+msgstr "Fan Control"
+
+msgid "Zamknij"
+msgstr "Close"
+
+msgid "Cichy"
+msgstr "Quiet"
+
+msgid "Normalny"
+msgstr "Normal"
+
+msgid "Wydajne chłodzenie"
+msgstr "Cooling"
+
+msgid "Ultra cichy"
+msgstr "Ultra Quiet"
+
+msgid "Średni"
+msgstr "Medium"
+
+msgid "Super wydajność"
+msgstr "Super Performance"
+
+msgid "Uruchom automat"
+msgstr "Start automatic"
+
+msgid "Odwróć sterowanie PWM (100% → 0, 0 → 100%)"
+msgstr "Reverse PWM control (100% → 0, 0 → 100%)"
+
+msgid "Profil programowy reaguje na najwyższą temperaturę wykrytą w systemie."
+msgstr "The software profile responds to the highest temperature detected in the system."
+
+msgid "Nie znaleziono kanałów PWM obsługiwanych przez hwmon."
+msgstr "No hwmon-supported PWM channels were found."
+
+msgid "Przywróć tryb początkowy"
+msgstr "Restore initial mode"
+
+msgid "Włącz tryb ręczny"
+msgstr "Enable manual mode"

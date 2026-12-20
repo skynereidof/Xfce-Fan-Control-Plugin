@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add gettext-based Polish and English UI translations selected from the system locale.
+
 - Add black borders to the panel button, dialog buttons, and PWM sliders.
 
 - Add a dedicated SVG fan icon to the panel button and install it in the hicolor icon theme.

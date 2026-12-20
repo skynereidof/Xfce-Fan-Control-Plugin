@@ -19,7 +19,7 @@ Wtyczka panelu XFCE do odczytu i sterowania kanałami wentylatorów udostępnion
 
 - Linux z `hwmon` i sterownikiem wystawiającym `pwmN` oraz `pwmN_enable`.
 - XFCE Panel 4.16 lub nowszy.
-- GTK 3, Meson, Ninja, kompilator C i `libxfce4panel-2.0`.
+- GTK 3, Meson, Ninja, gettext, kompilator C i `libxfce4panel-2.0`.
 - Polkit i `pkexec` do zmian wymagających uprawnień administratora.
 
 ## Budowanie i instalacja
@@ -53,6 +53,10 @@ Numer kanału PWM nie musi odpowiadać numerowi fizycznego wentylatora. RPM jest
 - Nie wszystkie laptopy i wentylatory udostępniają sterowanie przez standardowy interfejs `hwmon`.
 - Profile korzystają z najwyższego odczytanego czujnika temperatury jako wspólnego sygnału, dlatego należy sprawdzić je na docelowym komputerze.
 - Sposób zgłaszania problemów bezpieczeństwa opisuje [SECURITY.md](SECURITY.md).
+
+## Język
+
+Wtyczka wybiera język na podstawie lokalizacji systemowej (`LC_MESSAGES`). Zawiera polskie i angielskie tłumaczenia; angielski uruchamia się automatycznie, gdy system ma ustawiony angielski. Do kompilacji potrzebne są narzędzia gettext, w tym `msgfmt`.
 
 ## Licencja
 
