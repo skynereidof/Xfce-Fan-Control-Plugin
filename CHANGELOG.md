@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add black borders to the panel button, dialog buttons, and PWM sliders.
+
 - Add a dedicated SVG fan icon to the panel button and install it in the hicolor icon theme.
 
 - Added Ultra Quiet and Medium (based on the supplied graph), plus Super Performance profiles.
