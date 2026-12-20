@@ -7,6 +7,7 @@ Wtyczka panelu XFCE do odczytu i sterowania kanałami wentylatorów udostępnion
 ## Funkcje
 
 - Ręczne sterowanie kanałami PWM z suwakiem aktualizowanym na bieżąco.
+- Dedykowana ikona wentylatora na panelu XFCE.
 - Sześć programowych profili: cichy, normalny, wydajne chłodzenie, ultra cichy, średni i super wydajność.
 - Odwrócenie skali PWM.
 - Bieżący odczyt PWM i RPM, jeśli sterownik udostępnia `fanN_input`.
