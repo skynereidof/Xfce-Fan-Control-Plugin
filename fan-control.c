@@ -52,6 +52,36 @@ static gboolean read_int(const char *path, int *value) {
   *value = (int)n; return TRUE;
 }
 
+static void ensure_control_border_style(void) {
+  static gboolean installed = FALSE;
+  if (installed) return;
+  static const char css[] =
+      "button.fan-control-bordered { border: 1px solid #000000; }\n"
+      "scale.fan-control-bordered trough { border: 1px solid #000000; }\n"
+      "scale.fan-control-bordered slider { border: 1px solid #000000; }\n";
+  GtkCssProvider *provider = gtk_css_provider_new();
+  if (gtk_css_provider_load_from_data(provider, css, -1, NULL)) {
+    GdkScreen *screen = gdk_screen_get_default();
+    if (screen) {
+      gtk_style_context_add_provider_for_screen(screen,
+          GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+      installed = TRUE;
+    }
+  }
+  g_object_unref(provider);
+}
+
+static void style_control_tree(GtkWidget *widget) {
+  GtkStyleContext *context = gtk_widget_get_style_context(widget);
+  if (GTK_IS_BUTTON(widget) || GTK_IS_SCALE(widget))
+    gtk_style_context_add_class(context, "fan-control-bordered");
+  if (!GTK_IS_CONTAINER(widget)) return;
+  GList *children = gtk_container_get_children(GTK_CONTAINER(widget));
+  for (GList *item = children; item; item = item->next)
+    style_control_tree(GTK_WIDGET(item->data));
+  g_list_free(children);
+}
+
 static gboolean write_int(const char *path, int value, GError **error) {
   char buf[32]; g_snprintf(buf, sizeof buf, "%d\n", value);
   FILE *f = fopen(path, "w");
@@ -536,6 +566,8 @@ static void rebuild_dialog(FanPlugin *self) {
     gtk_container_add(GTK_CONTAINER(actions), auto_button); gtk_container_add(GTK_CONTAINER(actions), apply);
     gtk_box_pack_start(GTK_BOX(row), actions, FALSE, FALSE, 0); gtk_box_pack_start(GTK_BOX(box), frame, FALSE, FALSE, 0);
   }
+  ensure_control_border_style();
+  style_control_tree(self->dialog);
   gtk_widget_show_all(self->dialog);
   if (!self->dialog_refresh_timer)
     self->dialog_refresh_timer = g_timeout_add_seconds(1, dialog_refresh_tick, self);
@@ -592,6 +624,8 @@ static void fan_construct(XfcePanelPlugin *plugin) {
   gtk_button_set_image(GTK_BUTTON(button), button_icon);
   gtk_button_set_always_show_image(GTK_BUTTON(button), TRUE);
   gtk_widget_set_tooltip_text(button, "Sterowanie wentylatorami");
+  ensure_control_border_style();
+  style_control_tree(button);
   gtk_button_set_relief(GTK_BUTTON(button), GTK_RELIEF_NONE);
   xfce_panel_plugin_add_action_widget(plugin, button);
   gtk_container_add(GTK_CONTAINER(plugin), button);
