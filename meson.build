@@ -3,9 +3,12 @@ project('xfce-fan-control', 'c', version: '0.1.0', license: 'GPL-3.0-only',
 
 panel = dependency('libxfce4panel-2.0', version: '>=4.16')
 gtk = dependency('gtk+-3.0')
+subdir('po')
 config = configuration_data()
 helper_path = join_paths(get_option('prefix'), get_option('libexecdir'), 'xfce-fan-control-helper')
 config.set_quoted('HELPER_PATH', helper_path)
+config.set_quoted('GETTEXT_PACKAGE', 'xfce-fan-control')
+config.set_quoted('LOCALEDIR', join_paths(get_option('prefix'), get_option('localedir')))
 config.set('HELPER_PATH_RAW', helper_path)
 configure_file(input: 'config.h.in', output: 'config.h', configuration: config)
 
