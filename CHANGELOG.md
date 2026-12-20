@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a dedicated SVG fan icon to the panel button and install it in the hicolor icon theme.
+
 - Added Ultra Quiet and Medium (based on the supplied graph), plus Super Performance profiles.
 - Renamed Chart Curve to Medium and set new manual sliders to 30% by default.
 
