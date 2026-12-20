@@ -7,6 +7,7 @@ An XFCE Panel plugin for reading and controlling fan PWM channels exposed by Lin
 ## Features
 
 - Manual PWM control with live slider updates.
+- A dedicated fan icon in the XFCE Panel.
 - Six software profiles: Quiet, Normal, Cooling, Ultra Quiet, Medium, and Super Performance.
 - Reversed PWM scale.
 - Live PWM and RPM readouts when the driver exposes `fanN_input`.
