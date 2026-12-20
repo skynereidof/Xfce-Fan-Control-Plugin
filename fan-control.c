@@ -587,7 +587,11 @@ static void fan_construct(XfcePanelPlugin *plugin) {
   self->manual_values = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
   self->config_path = xfce_panel_plugin_save_location(plugin, TRUE);
   load_settings(self);
-  GtkWidget *button = gtk_button_new_with_label("Wentylatory"); self->button = button;
+  GtkWidget *button = gtk_button_new(); self->button = button;
+  GtkWidget *button_icon = gtk_image_new_from_icon_name("xfce4-fan-control", GTK_ICON_SIZE_BUTTON);
+  gtk_button_set_image(GTK_BUTTON(button), button_icon);
+  gtk_button_set_always_show_image(GTK_BUTTON(button), TRUE);
+  gtk_widget_set_tooltip_text(button, "Sterowanie wentylatorami");
   gtk_button_set_relief(GTK_BUTTON(button), GTK_RELIEF_NONE);
   xfce_panel_plugin_add_action_widget(plugin, button);
   gtk_container_add(GTK_CONTAINER(plugin), button);
