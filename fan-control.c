@@ -48,7 +48,14 @@ typedef struct {
 static void initialize_i18n(void) {
   static gboolean initialized = FALSE;
   if (initialized) return;
-  setlocale(LC_MESSAGES, "");
+  const char *locale = setlocale(LC_MESSAGES, "");
+  gboolean is_polish = locale &&
+      (strcmp(locale, "pl") == 0 || strncmp(locale, "pl_", 3) == 0 ||
+       strncmp(locale, "pl.", 3) == 0 || strncmp(locale, "pl@", 3) == 0 ||
+       strncmp(locale, "pl-", 3) == 0);
+  /* The source strings are Polish; use the English catalog for every other
+   * locale so untranslated languages do not fall back to Polish text. */
+  g_setenv("LANGUAGE", is_polish ? "pl" : "en", TRUE);
   bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
   bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
   initialized = TRUE;

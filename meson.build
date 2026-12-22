@@ -1,4 +1,4 @@
-project('xfce-fan-control', 'c', version: '0.1.0', license: 'GPL-3.0-only',
+project('xfce-fan-control', 'c', version: '0.1.1', license: 'GPL-3.0-only',
   default_options: ['c_std=c11', 'warning_level=2', 'prefix=/usr'])
 
 panel = dependency('libxfce4panel-2.0', version: '>=4.16')

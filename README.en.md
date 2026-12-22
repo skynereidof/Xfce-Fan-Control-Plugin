@@ -9,7 +9,7 @@ An XFCE Panel plugin for reading and controlling fan PWM channels exposed by Lin
 - Manual PWM control with live slider updates.
 - A dedicated fan icon in the XFCE Panel.
 - Black borders on buttons, slider tracks, and slider handles.
-- Six software profiles: Quiet, Normal, Cooling, Ultra Quiet, Medium, and Super Performance.
+- Six software profiles: Ultra Quiet, Quiet, Normal, Cooling, Medium, and Super Performance.
 - Reversed PWM scale.
 - Live PWM and RPM readouts when the driver exposes `fanN_input`.
 - Persistent mode, profile, inversion, and manual values.
@@ -40,5 +40,9 @@ To build without installing, run only the first two commands. Building does not 
 ## License
 
 GPL-3.0-only. See [LICENSE](LICENSE) for the full text.
+
+## Language
+
+The interface follows the system message locale (`LC_MESSAGES`). Polish is used for Polish locales; English is selected for every other locale.
 
 Polish version: [README.md](README.md).
