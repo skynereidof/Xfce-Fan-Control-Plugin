@@ -17,14 +17,13 @@ An XFCE Panel plugin for reading and controlling fan PWM channels exposed by Lin
 
 ## Requirements
 
-- Linux with `hwmon` and a driver exposing `pwmN` and `pwmN_enable`.
 - XFCE Panel 4.16 or later.
 - GTK 3, Meson, Ninja, gettext, a C compiler, and `libxfce4panel-2.0` development files.
 - Polkit and `pkexec` for writes requiring administrator authorization.
 
 ## Build and install
 
-Install the GTK 3 and XFCE Panel development packages for your distribution, then run from the repository root:
+Run from the repository root:
 
 ```sh
 meson setup build --prefix=/usr
@@ -33,16 +32,8 @@ sudo meson install -C build
 xfce4-panel -r
 ```
 
-Add **Fan Control** from the panel's **Items** dialog. Polkit requests administrator authentication when a protected write is first needed.
-
-To build without installing, run only the first two commands. Building does not require administrator privileges.
-
 ## License
 
 GPL-3.0-only. See [LICENSE](LICENSE) for the full text.
-
-## Language
-
-The interface follows the system message locale (`LC_MESSAGES`). Polish is used for Polish locales; English is selected for every other locale.
 
 Polish version: [README.md](README.md).
