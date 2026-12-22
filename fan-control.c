@@ -55,6 +55,15 @@ static void initialize_i18n(void) {
        strncmp(locale, "pl-", 3) == 0);
   /* The source strings are Polish; use the English catalog for every other
    * locale so untranslated languages do not fall back to Polish text. */
+  if (!is_polish && locale &&
+      (strcmp(locale, "C") == 0 || strncmp(locale, "C.", 2) == 0 ||
+       strcmp(locale, "POSIX") == 0)) {
+    /* GNU gettext ignores LANGUAGE for the C/POSIX locales. Switch to a
+     * conventional English locale when the system has no language locale. */
+    if (!setlocale(LC_MESSAGES, "en_US.UTF-8") &&
+        !setlocale(LC_MESSAGES, "en_US.utf8"))
+      setlocale(LC_MESSAGES, "en_US");
+  }
   g_setenv("LANGUAGE", is_polish ? "pl" : "en", TRUE);
   bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
   bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
